@@ -2,6 +2,9 @@ import { Sequelize, DataTypes } from "sequelize";
 import { pokemonModel } from "../models/pokemons.js";
 import { pokemons } from "./mock-pokemon.js";
 
+// je mets en place l'ajoute du nouvelle utilisateur en base de données au demarrage de mon API REST
+import { UserModel as defineUserModel } from "../models/user.js";
+
 // Création de l'instance Sequelize pour se connecter à MariaDB
 // "pokedex" → nom de la base, "root" → user, "" → mot de passe
 export const sequelize = new Sequelize("pokedex", "root", "", {
@@ -12,6 +15,8 @@ export const sequelize = new Sequelize("pokedex", "root", "", {
 
 // Création du modèle Pokémon associé à Sequelize
 export const Pokemon = pokemonModel(sequelize, DataTypes);
+// defineUserModel is just an alias — another name for the same exported function
+export const User = defineUserModel(sequelize, DataTypes);
 
 // Fonction pour initialiser / synchroniser la base et insérer les mocks
 export const initDb = async () => {
@@ -34,6 +39,11 @@ export const initDb = async () => {
       })
     )
   );
+
+  await User.create({
+    username: "pikachu",
+    password: "pikachu",
+  });
 
   // Parcourt les instances créées et log proprement chaque Pokémon
   createdPokemons.forEach((p) => console.log(p.toJSON()));

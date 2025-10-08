@@ -2,13 +2,21 @@ import { Pokemon } from "../src/db/sequelize.js";
 
 export default async function getPokemonById(req, res) {
   try {
-    const pokemon = await Pokemon.findByPk(req.params.id);
-    const message = "Un pokémon a bien été trouvé.";
-    res.json({ message, data: pokemon });
-  } catch (error) {
-    res
-      .status(500)
-      .json({ error: "Erreur lors de la récupération du pokémon" });
+    const { id } = req.params;
+    const pokemon = await Pokemon.findByPk(id);
+
+    if (!pokemon) {
+      return res.status(404).json({ message: "Pokémon introuvable." });
+    }
+
+    res.json({
+      message: "Un pokémon a bien été trouvé.",
+      data: pokemon,
+    });
+  } catch {
+    res.status(500).json({
+      error: "Erreur lors de la récupération du pokémon.",
+    });
   }
 }
 

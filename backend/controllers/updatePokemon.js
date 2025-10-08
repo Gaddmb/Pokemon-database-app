@@ -3,27 +3,32 @@ import { UniqueConstraintError, ValidationError } from "sequelize";
 
 export default async function updatePokemon(req, res) {
   try {
-    const pokemon = await Pokemon.findByPk(req.params.id);
+    const { id } = req.params;
+    const { name, hp, cp, picture, types } = req.body;
 
+    const pokemon = await Pokemon.findByPk(id);
     if (!pokemon) {
-      return res.status(404).json({ error: "Pokémon introuvable" });
+      return res.status(404).json({ error: "Pokémon introuvable." });
     }
 
-    await pokemon.update(req.body);
+    await pokemon.update({ name, hp, cp, picture, types });
 
-    const message = `Le pokémon ${pokemon.name} a bien été modifié.`;
-    res.json({ message, data: pokemon });
+    res.json({
+      message: `Le pokémon ${pokemon.name} a bien été modifié.`,
+      data: pokemon,
+    });
   } catch (error) {
-    // a la ligne 10 on importe ValidationError de sequelize pour vérifier si l'erreur est une erreur de validation de données
-    if (error instanceof ValidationError) {
+    // on importe ValidationError de sequelize pour vérifier si l'erreur est une erreur de validation de données
+    if (
+      error instanceof ValidationError ||
+      error instanceof UniqueConstraintError
+    ) {
       return res.status(400).json({ message: error.message, data: error });
     }
 
-    if (error instanceof UniqueConstraintError) {
-      return res.status(400).json({ message: error.message, data: error });
-    }
-    res.status(400).json({ error: "Erreur lors de la mise à jour du pokémon" });
-    console.error("Erreur détaillée :", error);
+    res.status(400).json({
+      error: "Erreur lors de la mise à jour du pokémon.",
+    });
   }
 }
 

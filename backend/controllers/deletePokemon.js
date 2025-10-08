@@ -2,12 +2,23 @@ import { Pokemon } from "../src/db/sequelize.js";
 
 export default async function deletePokemon(req, res) {
   try {
-    const pokemon = await Pokemon.findByPk(req.params.id);
-    await Pokemon.destroy({ where: { id: pokemon.id } });
-    const message = `Le pokémon avec l'identifiant n°${pokemon.id} a bien été supprimé.`;
-    res.json({ message, data: pokemon });
-  } catch (error) {
-    res.status(400).json({ error: "Erreur lors de la suppression du pokémon" });
+    const { id } = req.params;
+    const pokemon = await Pokemon.findByPk(id);
+
+    if (!pokemon) {
+      return res.status(404).json({ message: "Pokémon introuvable." });
+    }
+
+    await Pokemon.destroy({ where: { id } });
+
+    res.json({
+      message: `Le pokémon avec l'identifiant n°${id} a bien été supprimé.`,
+      data: pokemon,
+    });
+  } catch {
+    res.status(400).json({
+      error: "Erreur lors de la suppression du pokémon.",
+    });
   }
 }
 

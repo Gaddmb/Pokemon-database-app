@@ -10,6 +10,7 @@
     "start": "nodemon server.js"
   },
   "dependencies": {
+    "argon2": "^0.44.0",
     "body-parser": "^2.2.0",
     "express": "^5.1.0",
     "helmet": "^8.1.0",

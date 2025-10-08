@@ -3,34 +3,40 @@ import { Op } from "sequelize";
 
 export default async function getAllPokemons(req, res) {
   try {
-    if (req.query.name) {
-      const name = req.query.name;
-      const limit = parseInt(req.query.limit) || 5;
+    // je destructures deux clé depuis req.query
+    const { name, limit = 5 } = req.query;
 
+    if (name) {
       if (name.length < 2) {
-        const message = `le terme de recherche doit contenir au moin 2 caracteres`;
-        return res.status(400).json({ message });
+        return res.status(400).json({
+          message: "Le terme de recherche doit contenir au moins 2 caractères.",
+        });
       }
       // count gives you the total number of matches, ignoring the limit.
       // rows gives you the actual results, respecting the limit.
+
       const { count, rows } = await Pokemon.findAndCountAll({
-        where: {
-          // name est la propiété du modele pokemon
-          name: { [Op.like]: `%${name}%` }, // name est le critère de la recherche
-        },
+        // name est la propiété du modele pokemon et l'autre name est le critère de la recherche
+        where: { name: { [Op.like]: `%${name}%` } },
         order: [["name", "ASC"]],
-        limit: limit,
+        limit: parseInt(limit),
       });
-      const message = `il y a ${count} pokemons qui correspondent au terme de recherche ${name}`;
-      return res.json({ message, data: rows });
+
+      return res.json({
+        message: `Il y a ${count} pokémons qui correspondent à "${name}".`,
+        data: rows,
+      });
     }
-    const pokemons = await Pokemon.findAll({ order: ["name"] });
-    const message = "La liste des pokémons a bien été récupérée.";
-    res.json({ message, data: pokemons });
+
+    const pokemons = await Pokemon.findAll({ order: [["name", "ASC"]] });
+    res.json({
+      message: "La liste des pokémons a bien été récupérée.",
+      data: pokemons,
+    });
   } catch (error) {
-    res
-      .status(500)
-      .json({ error: "Erreur lors de la récupération des pokémons" });
+    res.status(500).json({
+      error: "Erreur lors de la récupération des pokémons.",
+    });
   }
 }
 
