@@ -5,13 +5,18 @@ import createPokemon from "../controllers/createPokemon.js";
 import updatePokemon from "../controllers/updatePokemon.js";
 import deletePokemon from "../controllers/deletePokemon.js";
 import login from "../controllers/login.js";
+import auth from "../auth/auth.js";
+
 const router = express.Router();
 
-router.get("/", getAllPokemons);
+// Route protégée avec auth
+router.get("/", auth, getAllPokemons);
+
+// Route publique
 router.get("/:id", getPokemonById);
-router.post("/", createPokemon);
+router.post("/", auth, createPokemon);
 router.post("/login", login);
-router.put("/:id", updatePokemon);
-router.delete("/:id", deletePokemon);
+router.put("/:id", auth, updatePokemon);
+router.delete("/:id", auth, deletePokemon);
 
 export default router;

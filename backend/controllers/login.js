@@ -1,5 +1,7 @@
 // memo Always import the initialized instance, not the raw model factory.
 import { User } from "../src/db/sequelize.js";
+import jwt from "jsonwebtoken";
+import "dotenv/config";
 
 export default async function loginUser(req, res) {
   try {
@@ -13,7 +15,16 @@ export default async function loginUser(req, res) {
     if (!isValid)
       return res.status(401).json({ message: "Mot de passe incorrect" });
 
-    res.status(200).json({ message: "Connexion réussie", user: user.toJSON() });
+    // creation de jeton JW valide 1er etape
+    const token = jwt.sign(
+      { userId: user.id },
+      process.env.PRIVATE_KEY, // secure
+      { expiresIn: "24h" }
+    );
+
+    res
+      .status(200)
+      .json({ message: "Connexion réussi", user: user.toJSON(), token });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
